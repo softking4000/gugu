@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <!-- 모바일이나 태블릿에서도 글씨와 버튼이 예쁘게 보이도록 화면 크기를 맞춰줍니다 -->
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>신나는 1학년 구구단 놀이터</title>
+  <title>신나는 1학년 구구단 놀이터 (2단~20단)</title>
 
   <!-- 초등학교 1학년이 읽기 편한 동글동글한 한글 폰트(배달의민족 주아체)를 불러옵니다 -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -40,18 +40,37 @@
     </header>
 
     <!-- =========================================================
-         화면 1: 첫 화면 (2단 ~ 9단 고르기)
+         화면 1: 첫 화면 (2단~9단 기본 + 10단~20단 도전 구역)
          ========================================================= -->
     <main id="homeScreen" class="screen active" aria-label="구구단 선택 화면">
       <section class="welcome-banner">
-        <p class="welcome-badge">🐣 초등학교 1학년 맞춤 놀이</p>
+        <p class="welcome-badge">🐣 초등학교 1학년 맞춤 놀이 (2단 ~ 20단)</p>
         <h2>오늘은 몇 단을 배워볼까요?</h2>
         <p class="welcome-sub">원하는 단 카드를 톡! 눌러서 그림과 소리로 재미있게 배워요.</p>
       </section>
 
-      <!-- 2단부터 9단까지 카드 버튼들이 JavaScript를 통해 자동으로 채워집니다 -->
-      <section id="danGrid" class="dan-grid" aria-label="2단부터 9단 선택 목록">
-        <!-- script.js에서 2단~9단 버튼이 생성됩니다 -->
+      <!-- 구역 1: 기본 구구단 (2단 ~ 9단) -->
+      <section class="dan-section" aria-label="기본 구구단 2단부터 9단">
+        <div class="section-header basic-section">
+          <span class="section-badge">🌱 기본 구구단</span>
+          <h3>2단 ~ 9단</h3>
+          <p>구구단의 기초를 탄탄하게 다져요!</p>
+        </div>
+        <div id="basicDanGrid" class="dan-grid">
+          <!-- script.js에서 2단~9단 카드가 자동으로 생성됩니다 -->
+        </div>
+      </section>
+
+      <!-- 구역 2: 도전! 큰 수 구구단 (10단 ~ 20단) -->
+      <section class="dan-section" aria-label="도전 구구단 10단부터 20단">
+        <div class="section-header challenge-section">
+          <span class="section-badge challenge-badge">🚀 도전! 큰 수 구구단</span>
+          <h3>10단 ~ 20단</h3>
+          <p>10개씩 묶어 보며 큰 수 곱셈도 척척 배워요!</p>
+        </div>
+        <div id="challengeDanGrid" class="dan-grid">
+          <!-- script.js에서 10단~20단 카드가 자동으로 생성됩니다 -->
+        </div>
       </section>
 
       <!-- 2단계에서 만들 퀴즈 놀이 예고 배너 -->
@@ -60,7 +79,7 @@
           <span class="teaser-icon">🎮</span>
           <div>
             <strong>구구단 퀴즈 놀이터 (2단계 준비 중!)</strong>
-            <p>먼저 배워보기에서 구구단과 친해지면, 다음 단계에서 신나는 퀴즈 놀이가 열려요!</p>
+            <p>먼저 배워보기에서 2단~20단과 친해지면, 다음 단계에서 신나는 퀴즈 놀이가 열려요!</p>
           </div>
         </div>
         <button id="quizPreviewBtn" class="teaser-btn" type="button">미리 보기</button>
@@ -110,6 +129,9 @@
         <p id="visualExplain" class="visual-explain">
           🍎 <strong>2개</strong>씩 <strong>1묶음</strong>이면 모두 <strong>2개</strong>예요!
         </p>
+
+        <!-- 10단 이상일 때 '10개씩 묶어 세기' 도움말을 보여주는 안내 문구 -->
+        <p id="tenGroupTip" class="ten-group-tip" hidden></p>
 
         <!-- 묶음 접시들이 들어가는 공간 -->
         <div id="groupsContainer" class="groups-container">

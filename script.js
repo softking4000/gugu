@@ -1,13 +1,16 @@
 /* =========================================================
-   신나는 1학년 구구단 놀이터 - 동작 스크립트 (script.js)
-   1단계: 단 고르기 + 배워보기(묶어 세기 그림 & 한국어 음성 읽기)
+   신나는 1학년 구구단 놀이터 (2단~20단) - 동작 스크립트 (script.js)
+   - 2단~9단 (기본 구구단) & 10단~20단 (도전! 큰 수 구구단)
+   - 10단 이상은 초등 1학년 눈높이에 맞춰 '10개 묶음 + 낱개'로
+     시각화하고, 100 이상 숫자도 자연스러운 한국어로 읽어줍니다.
    ========================================================= */
 
 // ---------------------------------------------------------
-// 1. 단별 테마 데이터 (2단 ~ 9단)
-// 각 단마다 아이들이 친근하게 느낄 이모지와 파스텔 색상을 지정합니다.
+// 1. 단별 테마 데이터 (2단 ~ 20단)
+// 각 단마다 아이들이 좋아하는 이모지와 파스텔 색상을 지정합니다.
 // ---------------------------------------------------------
 const DAN_THEMES = {
+  // 기본 구구단 (2단 ~ 9단)
   2: { emoji: '🍎', itemName: '사과', color: '#ffe3e3', shadow: '#f8b4b4' },
   3: { emoji: '🍓', itemName: '딸기', color: '#ffdce8', shadow: '#f4abc4' },
   4: { emoji: '🐥', itemName: '병아리', color: '#fff3c4', shadow: '#f3d36b' },
@@ -15,14 +18,27 @@ const DAN_THEMES = {
   6: { emoji: '🐳', itemName: '고래', color: '#dbeafe', shadow: '#9ec5fe' },
   7: { emoji: '🍇', itemName: '포도', color: '#efe1ff', shadow: '#cba8f5' },
   8: { emoji: '🍊', itemName: '귤', color: '#ffead2', shadow: '#f8be81' },
-  9: { emoji: '⭐', itemName: '별', color: '#e0e7ff', shadow: '#a5b4fc' }
+  9: { emoji: '⭐', itemName: '별', color: '#e0e7ff', shadow: '#a5b4fc' },
+
+  // 도전! 큰 수 구구단 (10단 ~ 20단)
+  10: { emoji: '🍩', itemName: '도넛', color: '#ffe5d9', shadow: '#f5b89c' },
+  11: { emoji: '🐶', itemName: '강아지', color: '#fff4d6', shadow: '#f0d284' },
+  12: { emoji: '🐱', itemName: '고양이', color: '#ffe4ef', shadow: '#f3b2cd' },
+  13: { emoji: '🐰', itemName: '토끼', color: '#f3e8ff', shadow: '#d2b4f8' },
+  14: { emoji: '🐼', itemName: '판다', color: '#e0f7f4', shadow: '#9cdcd4' },
+  15: { emoji: '🦕', itemName: '공룡', color: '#e6f9d8', shadow: '#b1e08e' },
+  16: { emoji: '🦄', itemName: '유니콘', color: '#fae8ff', shadow: '#e4b3f5' },
+  17: { emoji: '🍉', itemName: '수박', color: '#ffe0e0', shadow: '#f5a8a8' },
+  18: { emoji: '🎈', itemName: '풍선', color: '#e0f2fe', shadow: '#9ad0f5' },
+  19: { emoji: '🧁', itemName: '컵케이크', color: '#fef3c7', shadow: '#f3ce6b' },
+  20: { emoji: '🚀', itemName: '로켓', color: '#e2e8ff', shadow: '#a5b8f9' }
 };
 
 // ---------------------------------------------------------
 // 2. 앱의 현재 상태를 저장하는 변수 모음
 // ---------------------------------------------------------
 const state = {
-  currentDan: 2,        // 현재 보고 있는 단 (2 ~ 9)
+  currentDan: 2,        // 현재 보고 있는 단 (2 ~ 20)
   currentStep: 1,       // 현재 곱하는 수 (1 ~ 9)
   soundEnabled: true,   // 소리 켜짐 여부
   isAutoPlaying: false, // '처음부터 다 듣기' 자동 재생 중인지 여부
@@ -34,7 +50,8 @@ const state = {
 // ---------------------------------------------------------
 const homeScreen = document.getElementById('homeScreen');
 const learnScreen = document.getElementById('learnScreen');
-const danGrid = document.getElementById('danGrid');
+const basicDanGrid = document.getElementById('basicDanGrid');
+const challengeDanGrid = document.getElementById('challengeDanGrid');
 
 const soundToggleBtn = document.getElementById('soundToggleBtn');
 const soundIcon = document.getElementById('soundIcon');
@@ -51,6 +68,7 @@ const readingText = document.getElementById('readingText');
 const speakAgainBtn = document.getElementById('speakAgainBtn');
 
 const visualExplain = document.getElementById('visualExplain');
+const tenGroupTip = document.getElementById('tenGroupTip');
 const groupsContainer = document.getElementById('groupsContainer');
 
 const prevStepBtn = document.getElementById('prevStepBtn');
@@ -66,30 +84,51 @@ let audioCtx = null;
 let toastTimer = null;
 
 // ---------------------------------------------------------
-// 4. 숫자 -> 한국어 구구단 발음 변환 함수
-// 초등학교에서 실제로 외우는 자연스러운 구구단 리듬으로 바꿔줍니다.
-// 예: 2 x 3 = 6 -> "이 삼은 육", 7 x 8 = 56 -> "칠 팔에 오십육"
+// 4. 숫자 -> 한국어 구구단 발음 변환 함수 (1 ~ 999 지원)
+// - 2단~9단: 초등학교 구구단 암송 리듬 (예: "이 삼은 육", "칠 팔에 오십육")
+// - 10단~20단: 또박또박 쉬운 읽기 (예: "십이 곱하기 삼은 삼십육", "이십 곱하기 구는 백팔십")
 // ---------------------------------------------------------
 const SINO_DIGITS = ['', '일', '이', '삼', '사', '오', '육', '칠', '팔', '구'];
+// 한자어 숫자 중 받침이 있는 수(일, 삼, 육, 칠, 팔) -> '은', 없는 수 -> '는'
+const HAS_BATCHIM_DIGITS = new Set([1, 3, 6, 7, 8]);
 
 function numberToSinoKorean(num) {
-  if (num < 10) {
-    return SINO_DIGITS[num];
-  }
-  const tens = Math.floor(num / 10);
+  if (num === 0) return '영';
+
+  const hundreds = Math.floor(num / 100);
+  const tens = Math.floor((num % 100) / 10);
   const ones = num % 10;
-  const tensWord = tens === 1 ? '십' : `${SINO_DIGITS[tens]}십`;
-  const onesWord = ones === 0 ? '' : SINO_DIGITS[ones];
-  return `${tensWord}${onesWord}`;
+
+  let text = '';
+
+  if (hundreds > 0) {
+    // 100은 '일백'이 아니라 '백'으로 자연스럽게 읽습니다
+    text += hundreds === 1 ? '백' : `${SINO_DIGITS[hundreds]}백`;
+  }
+  if (tens > 0) {
+    // 10은 '일십'이 아니라 '십'으로 자연스럽게 읽습니다
+    text += tens === 1 ? '십' : `${SINO_DIGITS[tens]}십`;
+  }
+  if (ones > 0) {
+    text += SINO_DIGITS[ones];
+  }
+
+  return text;
 }
 
 function getKoreanReading(dan, step) {
   const result = dan * step;
-  const danWord = SINO_DIGITS[dan];
-  const stepWord = SINO_DIGITS[step];
+  const danWord = numberToSinoKorean(dan);
+  const stepWord = numberToSinoKorean(step);
   const resultWord = numberToSinoKorean(result);
 
-  // 한국어 구구단 암송 리듬에 맞춘 연결 말(조사) 붙이기
+  // 10단~20단은 초등 1학년이 헷갈리지 않게 "십이 곱하기 삼은 삼십육" 형식으로 읽어줍니다
+  if (dan >= 10) {
+    const particle = HAS_BATCHIM_DIGITS.has(step) ? '은' : '는';
+    return `${danWord} 곱하기 ${stepWord}${particle} ${resultWord}`;
+  }
+
+  // 2단~9단은 친숙한 한국어 구구단 암송 리듬을 적용합니다
   let connector = '';
   if (step === 1) {
     connector = '은'; // 예: 이 일은 이, 삼 일은 삼
@@ -110,7 +149,6 @@ function getKoreanReading(dan, step) {
 // 5. 귀여운 효과음 & 한국어 음성 읽어주기 기능
 // ---------------------------------------------------------
 function playPopSound(frequency = 523.25) {
-  // 소리가 꺼져 있으면 재생하지 않습니다
   if (!state.soundEnabled) return;
 
   try {
@@ -141,32 +179,28 @@ function playPopSound(frequency = 523.25) {
     oscillator.start();
     oscillator.stop(audioCtx.currentTime + 0.15);
   } catch (err) {
-    // 일부 브라우저 정책으로 오디오가 제한되어도 앱이 멈추지 않도록 안전하게 넘어갑니다
     console.warn('효과음 재생을 건너뛰었습니다:', err);
   }
 }
 
 function speakKorean(text, onEndCallback = null) {
-  // 소리가 꺼져 있거나 브라우저가 음성 기능을 지원하지 않을 때 처리
   if (!state.soundEnabled || !('speechSynthesis' in window)) {
     if (onEndCallback) {
-      state.autoPlayTimer = setTimeout(onEndCallback, 1600);
+      state.autoPlayTimer = setTimeout(onEndCallback, 1800);
     }
     return;
   }
 
-  // 이전에 읽던 소리가 남아있으면 바로 멈추고 새 소리를 읽습니다
   window.speechSynthesis.cancel();
 
   const utterance = new SpeechSynthesisUtterance(text);
   utterance.lang = 'ko-KR';
-  utterance.rate = 0.92;  // 1학년 아이가 듣기 편하도록 살짝 천천히 읽습니다
+  utterance.rate = 0.9;   // 1학년 아이가 큰 수도 또박또박 듣기 편한 속도입니다
   utterance.pitch = 1.12; // 밝고 친근한 목소리 톤으로 설정합니다
 
   if (onEndCallback) {
     utterance.onend = () => {
-      // 한 줄을 다 읽고 0.6초 숨을 고른 뒤 다음 줄로 넘어갑니다
-      state.autoPlayTimer = setTimeout(onEndCallback, 600);
+      state.autoPlayTimer = setTimeout(onEndCallback, 650);
     };
     utterance.onerror = () => {
       stopAutoPlay();
@@ -190,48 +224,59 @@ function showToast(message) {
 }
 
 // ---------------------------------------------------------
-// 7. 첫 화면: 2단 ~ 9단 카드 목록 생성하기
+// 7. 첫 화면: 2단~9단(기본) / 10단~20단(도전) 카드 생성하기
 // ---------------------------------------------------------
-function renderDanGrid() {
-  danGrid.textContent = '';
+function createDanCard(dan) {
+  const theme = DAN_THEMES[dan];
+  const cardBtn = document.createElement('button');
+  cardBtn.type = 'button';
+  cardBtn.className = 'dan-card';
+  cardBtn.style.setProperty('--card-color', theme.color);
+  cardBtn.style.setProperty('--card-shadow', theme.shadow);
 
+  const emojiSpan = document.createElement('span');
+  emojiSpan.className = 'dan-card-emoji';
+  emojiSpan.textContent = theme.emoji;
+
+  const titleSpan = document.createElement('span');
+  titleSpan.className = 'dan-card-title';
+  titleSpan.textContent = `${dan}단`;
+
+  const hintSpan = document.createElement('span');
+  hintSpan.className = 'dan-card-hint';
+  hintSpan.textContent = `${theme.itemName} ${dan}개씩!`;
+
+  cardBtn.appendChild(emojiSpan);
+  cardBtn.appendChild(titleSpan);
+  cardBtn.appendChild(hintSpan);
+
+  // 카드를 클릭하면 해당 단의 배워보기 화면으로 이동합니다
+  cardBtn.addEventListener('click', () => {
+    // 2단~20단까지 올라갈수록 음높이가 예쁘게 올라가도록 조정합니다
+    playPopSound(480 + (dan % 10) * 30);
+    openLearnScreen(dan);
+  });
+
+  return cardBtn;
+}
+
+function renderDanGrids() {
+  basicDanGrid.textContent = '';
+  challengeDanGrid.textContent = '';
+
+  // 구역 1: 2단 ~ 9단
   for (let dan = 2; dan <= 9; dan++) {
-    const theme = DAN_THEMES[dan];
-    const cardBtn = document.createElement('button');
-    cardBtn.type = 'button';
-    cardBtn.className = 'dan-card';
-    // 각 단마다 고유한 파스텔 배경색과 입체 그림자색을 CSS 변수로 전달합니다
-    cardBtn.style.setProperty('--card-color', theme.color);
-    cardBtn.style.setProperty('--card-shadow', theme.shadow);
+    basicDanGrid.appendChild(createDanCard(dan));
+  }
 
-    const emojiSpan = document.createElement('span');
-    emojiSpan.className = 'dan-card-emoji';
-    emojiSpan.textContent = theme.emoji;
-
-    const titleSpan = document.createElement('span');
-    titleSpan.className = 'dan-card-title';
-    titleSpan.textContent = `${dan}단`;
-
-    const hintSpan = document.createElement('span');
-    hintSpan.className = 'dan-card-hint';
-    hintSpan.textContent = `${theme.itemName} ${dan}개씩!`;
-
-    cardBtn.appendChild(emojiSpan);
-    cardBtn.appendChild(titleSpan);
-    cardBtn.appendChild(hintSpan);
-
-    // 카드를 클릭하면 해당 단의 배워보기 화면으로 들어갑니다
-    cardBtn.addEventListener('click', () => {
-      playPopSound(523.25 + dan * 25);
-      openLearnScreen(dan);
-    });
-
-    danGrid.appendChild(cardBtn);
+  // 구역 2: 10단 ~ 20단
+  for (let dan = 10; dan <= 20; dan++) {
+    challengeDanGrid.appendChild(createDanCard(dan));
   }
 }
 
 // ---------------------------------------------------------
-// 8. 배워보기 화면: 1~9 바로가기 버튼 생성하기
+// 8. 배워보기 화면: ×1 ~ ×9 바로가기 버튼 생성하기
 // ---------------------------------------------------------
 function renderStepSelector() {
   stepSelector.textContent = '';
@@ -266,6 +311,8 @@ function openLearnScreen(dan) {
 
   homeScreen.classList.remove('active');
   learnScreen.classList.add('active');
+  // 10~20단에서 아래쪽 카드를 눌렀을 때 배워보기 화면 맨 위가 보이도록 스크롤을 올립니다
+  window.scrollTo({ top: 0, behavior: 'smooth' });
 
   selectStep(1, true);
 }
@@ -298,13 +345,13 @@ function selectStep(step, shouldSpeak = true) {
 
   // 결과 숫자가 바뀔 때마다 통통 튀는 애니메이션을 다시 실행합니다
   numResult.style.animation = 'none';
-  void numResult.offsetWidth; // 브라우저 화면을 한 번 갱신하여 애니메이션을 초기화합니다
+  void numResult.offsetWidth;
   numResult.style.animation = 'popBounce 0.35s ease';
 
   // 2) 구구단 읽기 문구 업데이트
   readingText.textContent = `“${reading}!”`;
 
-  // 3) 묶어 세기 친절한 한글 설명 업데이트 (안전한 DOM 요소 생성 방식)
+  // 3) 묶어 세기 친절한 한글 설명 업데이트 (안전한 DOM 생성 방식)
   visualExplain.textContent = '';
   const explainPrefix = document.createTextNode(`${theme.emoji} ${theme.itemName} `);
   const strongDan = document.createElement('strong');
@@ -327,10 +374,24 @@ function selectStep(step, shouldSpeak = true) {
     explainEnd
   );
 
-  // 4) 묶음 접시 그림 렌더링
+  // 4) 10단~20단일 때는 '10개씩 묶기' 교육 팁을 표시합니다
+  if (dan >= 10) {
+    const tenCount = Math.floor(dan / 10);
+    const remainCount = dan % 10;
+    if (remainCount === 0) {
+      tenGroupTip.textContent = `💡 한 접시에 10개 상자가 ${tenCount}개 들어있어요! 10씩 뛰어 세어보세요.`;
+    } else {
+      tenGroupTip.textContent = `💡 한 접시에 [10개 상자 ${tenCount}개 + 낱개 ${remainCount}개]로 나누어 두었어요!`;
+    }
+    tenGroupTip.hidden = false;
+  } else {
+    tenGroupTip.hidden = true;
+  }
+
+  // 5) 묶음 접시 그림 렌더링
   renderVisualGroups(dan, step, theme);
 
-  // 5) 이전/다음 버튼 상태 및 1~9 바로가기 버튼 활성화 표시
+  // 6) 이전/다음 버튼 상태 및 1~9 바로가기 버튼 활성화 표시
   stepProgress.textContent = `${step} / 9`;
   prevStepBtn.disabled = step <= 1;
   nextStepBtn.disabled = step >= 9;
@@ -341,46 +402,99 @@ function selectStep(step, shouldSpeak = true) {
     chip.classList.toggle('active', chipStep === step);
   });
 
-  // 6) 음성으로 또박또박 읽어주기
+  // 7) 음성으로 또박또박 읽어주기
   if (shouldSpeak) {
     speakKorean(reading);
   }
 }
 
 // 묶음 접시(바구니)와 이모지를 화면에 그려주는 함수
+// - 2단~9단: 접시 안에 이모지를 그대로 배치
+// - 10단~20단: 초등 1학년 십진법 원리에 맞춰 [10개 상자] + [낱개 상자]로 분해 배치
 function renderVisualGroups(dan, step, theme) {
   groupsContainer.textContent = '';
 
   for (let groupIndex = 1; groupIndex <= step; groupIndex++) {
     const plate = document.createElement('div');
-    plate.className = 'group-plate';
-    // 접시가 하나씩 차례대로 뿅뿅 나타나도록 시간차를 줍니다
+    plate.className = dan >= 10 ? 'group-plate large-dan' : 'group-plate';
     plate.style.animationDelay = `${(groupIndex - 1) * 55}ms`;
 
     const label = document.createElement('span');
     label.className = 'group-label';
     label.textContent = `${groupIndex}묶음`;
+    plate.appendChild(label);
 
-    const itemsGrid = document.createElement('div');
-    itemsGrid.className = dan === 2 ? 'group-items count-2' : 'group-items';
+    if (dan < 10) {
+      // 2단 ~ 9단: 한 접시에 이모지를 2열 또는 3열로 예쁘게 담습니다
+      const itemsGrid = document.createElement('div');
+      itemsGrid.className = dan === 2 ? 'group-items count-2' : 'group-items';
 
-    // 한 묶음 안에 현재 단(dan)의 개수만큼 이모지를 채웁니다
-    for (let i = 0; i < dan; i++) {
-      const itemSpan = document.createElement('span');
-      itemSpan.className = 'group-emoji';
-      itemSpan.textContent = theme.emoji;
-      itemsGrid.appendChild(itemSpan);
+      for (let i = 0; i < dan; i++) {
+        const itemSpan = document.createElement('span');
+        itemSpan.className = 'group-emoji';
+        itemSpan.textContent = theme.emoji;
+        itemsGrid.appendChild(itemSpan);
+      }
+
+      plate.appendChild(itemsGrid);
+    } else {
+      // 10단 ~ 20단: 10개씩 네모 상자로 묶고, 남은 낱개는 점선 상자에 담아줍니다
+      const bundlesWrap = document.createElement('div');
+      bundlesWrap.className = 'ten-bundles-wrap';
+
+      const tenBoxCount = Math.floor(dan / 10);
+      const remainder = dan % 10;
+
+      // 10개 상자 생성 (5개씩 2줄)
+      for (let t = 0; t < tenBoxCount; t++) {
+        const tenBox = document.createElement('div');
+        tenBox.className = 'ten-box';
+
+        const tag = document.createElement('span');
+        tag.className = 'ten-box-tag';
+        tag.textContent = '10개 묶음';
+        tenBox.appendChild(tag);
+
+        const tenGrid = document.createElement('div');
+        tenGrid.className = 'ten-box-grid';
+        for (let i = 0; i < 10; i++) {
+          const itemSpan = document.createElement('span');
+          itemSpan.className = 'group-emoji';
+          itemSpan.textContent = theme.emoji;
+          tenGrid.appendChild(itemSpan);
+        }
+
+        tenBox.appendChild(tenGrid);
+        bundlesWrap.appendChild(tenBox);
+      }
+
+      // 남은 낱개가 있을 경우 점선 상자 생성
+      if (remainder > 0) {
+        const remBox = document.createElement('div');
+        remBox.className = 'remainder-box';
+
+        const remGrid = document.createElement('div');
+        remGrid.className = 'remainder-grid';
+        for (let i = 0; i < remainder; i++) {
+          const itemSpan = document.createElement('span');
+          itemSpan.className = 'group-emoji';
+          itemSpan.textContent = theme.emoji;
+          remGrid.appendChild(itemSpan);
+        }
+
+        remBox.appendChild(remGrid);
+        bundlesWrap.appendChild(remBox);
+      }
+
+      plate.appendChild(bundlesWrap);
     }
 
-    plate.appendChild(label);
-    plate.appendChild(itemsGrid);
     groupsContainer.appendChild(plate);
   }
 }
 
 // ---------------------------------------------------------
 // 11. '처음부터 다 듣기' 자동 재생 기능
-// 1부터 9까지 순서대로 그림을 보여주며 읽어줍니다.
 // ---------------------------------------------------------
 function toggleAutoPlay() {
   if (state.isAutoPlaying) {
@@ -401,7 +515,6 @@ function toggleAutoPlay() {
 function playSequenceFrom(step) {
   if (!state.isAutoPlaying) return;
 
-  // 화면을 해당 단계로 바꾸되, 아래에서 완료 콜백과 함께 직접 음성을 재생합니다
   selectStep(step, false);
 
   const reading = getKoreanReading(state.currentDan, step);
@@ -479,7 +592,7 @@ nextStepBtn.addEventListener('click', () => {
 
 quizPreviewBtn.addEventListener('click', () => {
   playPopSound(659.25);
-  showToast('🎮 1단계 배워보기를 확인해 주시면 바로 2단계 퀴즈 놀이를 만들어 드릴게요!');
+  showToast('🎮 2단~20단 배워보기를 확인해 주시면 바로 2단계 퀴즈 놀이를 만들어 드릴게요!');
 });
 
 // 키보드 화살표(←, →)로도 쉽게 넘길 수 있게 지원합니다
@@ -498,5 +611,5 @@ document.addEventListener('keydown', (event) => {
 // ---------------------------------------------------------
 // 13. 페이지가 열릴 때 처음 한 번 실행되는 초기화 코드
 // ---------------------------------------------------------
-renderDanGrid();
+renderDanGrids();
 renderStepSelector();

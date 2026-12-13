@@ -1,5 +1,5 @@
 /* =========================================================
-   신나는 1학년 구구단 놀이터 - 스타일시트 (style.css)
+   신나는 1학년 구구단 놀이터 (2단~20단) - 스타일시트 (style.css)
    초등학교 1학년 아이들의 눈이 편안하고, 누르기 즐거운
    파스텔톤 & 둥근 말랑말랑 버튼 디자인으로 구성했습니다.
    ========================================================= */
@@ -98,7 +98,7 @@ body {
 .app-container {
   position: relative;
   z-index: 1;
-  max-width: 920px;
+  max-width: 940px;
   margin: 0 auto;
   padding: 20px 18px 48px;
 }
@@ -190,7 +190,7 @@ body {
 }
 
 /* =========================================================
-   화면 1: 첫 화면 (2단 ~ 9단 고르기)
+   화면 1: 첫 화면 (2단~9단 기본 + 10단~20단 도전 구역)
    ========================================================= */
 .welcome-banner {
   text-align: center;
@@ -220,12 +220,57 @@ body {
   color: var(--text-sub);
 }
 
-/* 2단~9단 카드가 들어가는 바둑판(그리드) 레이아웃 */
+/* 기본 구구단 / 도전 구구단 구역 박스 */
+.dan-section {
+  background: rgba(255, 255, 255, 0.65);
+  border: 3px solid rgba(255, 255, 255, 0.9);
+  border-radius: var(--radius-lg);
+  padding: 22px 20px 24px;
+  margin-bottom: 24px;
+  box-shadow: var(--shadow-soft);
+}
+
+.section-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 18px;
+  padding-bottom: 12px;
+  border-bottom: 2px dashed #e2e8f0;
+}
+
+.section-badge {
+  display: inline-block;
+  background: #dcfce7;
+  color: #1b7a43;
+  padding: 6px 14px;
+  border-radius: var(--radius-pill);
+  font-size: 1.05rem;
+}
+
+.challenge-badge {
+  background: #ede9fe;
+  color: #6d28d9;
+}
+
+.section-header h3 {
+  font-size: 1.6rem;
+  color: #2d3142;
+}
+
+.section-header p {
+  font-family: 'Noto Sans KR', sans-serif;
+  font-size: 0.95rem;
+  color: var(--text-sub);
+  margin-left: auto;
+}
+
+/* 단 카드가 들어가는 바둑판(그리드) 레이아웃 */
 .dan-grid {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
-  gap: 18px;
-  margin-bottom: 28px;
+  gap: 16px;
 }
 
 /* 각 단 선택 카드 버튼 (말랑말랑한 3D 느낌) */
@@ -236,7 +281,7 @@ body {
   align-items: center;
   justify-content: center;
   gap: 8px;
-  padding: 24px 14px;
+  padding: 22px 12px;
   border: 3px solid #ffffff;
   border-radius: var(--radius-lg);
   background: var(--card-color, #ffe5e5);
@@ -258,23 +303,23 @@ body {
 }
 
 .dan-card-emoji {
-  font-size: 3rem;
+  font-size: 2.8rem;
   line-height: 1;
   filter: drop-shadow(0 3px 4px rgba(0, 0, 0, 0.1));
 }
 
 .dan-card-title {
-  font-size: 1.85rem;
+  font-size: 1.75rem;
   color: #2d3142;
 }
 
 .dan-card-hint {
   font-family: 'Noto Sans KR', sans-serif;
-  font-size: 0.9rem;
+  font-size: 0.88rem;
   font-weight: 700;
-  color: rgba(45, 49, 66, 0.72);
-  background: rgba(255, 255, 255, 0.65);
-  padding: 4px 12px;
+  color: rgba(45, 49, 66, 0.75);
+  background: rgba(255, 255, 255, 0.68);
+  padding: 4px 11px;
   border-radius: var(--radius-pill);
 }
 
@@ -409,8 +454,9 @@ body {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 16px;
+  gap: 14px;
   margin-bottom: 18px;
+  flex-wrap: wrap;
 }
 
 .eq-number {
@@ -419,9 +465,9 @@ body {
   justify-content: center;
   min-width: 88px;
   height: 88px;
-  padding: 0 18px;
+  padding: 0 20px;
   border-radius: 24px;
-  font-size: 3.6rem;
+  font-size: 3.4rem;
   line-height: 1;
 }
 
@@ -448,7 +494,7 @@ body {
 }
 
 .eq-symbol {
-  font-size: 3rem;
+  font-size: 2.8rem;
   color: #8c96ab;
 }
 
@@ -462,7 +508,7 @@ body {
 }
 
 .reading-bubble {
-  font-size: 1.85rem;
+  font-size: 1.75rem;
   color: #3a405a;
   background: #f5f7ff;
   padding: 10px 24px;
@@ -506,11 +552,26 @@ body {
   text-align: center;
   font-size: 1.45rem;
   color: #3a405a;
-  margin-bottom: 18px;
+  margin-bottom: 12px;
 }
 
 .visual-explain strong {
   color: #e05a5a;
+}
+
+/* 10단~20단에서 보여주는 '10개씩 묶기' 교육 팁 배너 */
+.ten-group-tip {
+  text-align: center;
+  font-family: 'Noto Sans KR', sans-serif;
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: #4c3b99;
+  background: #f3f0ff;
+  border: 2px solid #dcd3ff;
+  border-radius: var(--radius-pill);
+  padding: 8px 18px;
+  margin: 0 auto 18px;
+  max-width: 560px;
 }
 
 /* 묶음(접시)들이 나란히 배치되는 영역 */
@@ -520,7 +581,7 @@ body {
   justify-content: center;
   gap: 14px;
   min-height: 120px;
-  align-items: center;
+  align-items: stretch;
 }
 
 /* 각각의 묶음 접시 디자인 */
@@ -528,7 +589,8 @@ body {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 6px;
+  justify-content: flex-start;
+  gap: 8px;
   background: #fffdf5;
   border: 3px solid #ffe08a;
   border-radius: 22px;
@@ -536,6 +598,14 @@ body {
   min-width: 112px;
   box-shadow: 0 5px 0 #f6d365;
   animation: popIn 0.35s cubic-bezier(0.34, 1.56, 0.64, 1) backwards;
+}
+
+/* 10단~20단 큰 수 접시 전용 스타일 */
+.group-plate.large-dan {
+  min-width: 162px;
+  background: #faf8ff;
+  border-color: #d8c7ff;
+  box-shadow: 0 5px 0 #c3aef7;
 }
 
 @keyframes popIn {
@@ -559,6 +629,11 @@ body {
   border-radius: var(--radius-pill);
 }
 
+.group-plate.large-dan .group-label {
+  color: #5b21b6;
+  background: #ede9fe;
+}
+
 .group-items {
   display: grid;
   grid-template-columns: repeat(3, auto);
@@ -571,9 +646,56 @@ body {
   grid-template-columns: repeat(2, auto);
 }
 
+/* 10단~20단용 10개 상자(5개씩 2줄) 및 남은 낱개 상자 */
+.ten-bundles-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 100%;
+  align-items: center;
+}
+
+.ten-box {
+  background: #ffffff;
+  border: 2px solid #c7b8ff;
+  border-radius: 14px;
+  padding: 6px 8px;
+  position: relative;
+}
+
+.ten-box-grid,
+.remainder-grid {
+  display: grid;
+  grid-template-columns: repeat(5, auto);
+  gap: 3px;
+  justify-content: center;
+}
+
+.ten-box-tag {
+  display: block;
+  text-align: center;
+  font-family: 'Noto Sans KR', sans-serif;
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: #6d28d9;
+  margin-bottom: 3px;
+}
+
+.remainder-box {
+  background: #fff9db;
+  border: 2px dashed #ffd43b;
+  border-radius: 12px;
+  padding: 5px 8px;
+}
+
 .group-emoji {
   font-size: 1.7rem;
   line-height: 1.1;
+}
+
+/* 10단 이상일 때는 한눈에 잘 들어오도록 이모지를 아담하게 맞춥니다 */
+.group-plate.large-dan .group-emoji {
+  font-size: 1.15rem;
 }
 
 /* 하단 조작 영역 (이전/다음 + 1~9 바로가기) */
@@ -689,6 +811,11 @@ body {
     grid-template-columns: repeat(2, 1fr);
   }
 
+  .section-header p {
+    margin-left: 0;
+    width: 100%;
+  }
+
   .step-selector {
     grid-template-columns: repeat(3, 1fr);
   }
@@ -719,16 +846,16 @@ body {
   .eq-number {
     min-width: 64px;
     height: 64px;
-    font-size: 2.5rem;
-    padding: 0 10px;
+    font-size: 2.3rem;
+    padding: 0 12px;
   }
 
   .eq-symbol {
-    font-size: 2.1rem;
+    font-size: 2rem;
   }
 
   .reading-bubble {
-    font-size: 1.45rem;
+    font-size: 1.35rem;
   }
 
   .step-move-btn {
