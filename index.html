@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <!-- 모바일이나 태블릿에서도 글씨와 버튼이 예쁘게 보이도록 화면 크기를 맞춰줍니다 -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>신나는 1학년 구구단 놀이터</title>
+
+  <!-- 초등학교 1학년이 읽기 편한 동글동글한 한글 폰트(배달의민족 주아체)를 불러옵니다 -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;700&display=swap" rel="stylesheet">
+
+  <!-- 디자인을 담당하는 CSS 파일을 연결합니다 -->
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- 배경에 둥실둥실 떠다니는 구름과 반짝이 장식입니다 -->
+  <div class="bg-decorations" aria-hidden="true">
+    <span class="cloud cloud-1">☁️</span>
+    <span class="cloud cloud-2">☁️</span>
+    <span class="sparkle sparkle-1">✨</span>
+    <span class="sparkle sparkle-2">🌟</span>
+  </div>
+
+  <!-- 전체 앱을 감싸는 중앙 컨테이너입니다 -->
+  <div class="app-container">
+    <!-- 상단 머리말(헤더) 영역 -->
+    <header class="app-header">
+      <div class="logo-area">
+        <span class="logo-emoji">🌈</span>
+        <h1>신나는 1학년 구구단</h1>
+      </div>
+
+      <!-- 소리 켜기/끄기 버튼 -->
+      <button id="soundToggleBtn" class="sound-toggle-btn" type="button" aria-pressed="true">
+        <span id="soundIcon">🔊</span>
+        <span id="soundLabel">소리 켜짐</span>
+      </button>
+    </header>
+
+    <!-- =========================================================
+         화면 1: 첫 화면 (2단 ~ 9단 고르기)
+         ========================================================= -->
+    <main id="homeScreen" class="screen active" aria-label="구구단 선택 화면">
+      <section class="welcome-banner">
+        <p class="welcome-badge">🐣 초등학교 1학년 맞춤 놀이</p>
+        <h2>오늘은 몇 단을 배워볼까요?</h2>
+        <p class="welcome-sub">원하는 단 카드를 톡! 눌러서 그림과 소리로 재미있게 배워요.</p>
+      </section>
+
+      <!-- 2단부터 9단까지 카드 버튼들이 JavaScript를 통해 자동으로 채워집니다 -->
+      <section id="danGrid" class="dan-grid" aria-label="2단부터 9단 선택 목록">
+        <!-- script.js에서 2단~9단 버튼이 생성됩니다 -->
+      </section>
+
+      <!-- 2단계에서 만들 퀴즈 놀이 예고 배너 -->
+      <section class="quiz-teaser">
+        <div class="teaser-text">
+          <span class="teaser-icon">🎮</span>
+          <div>
+            <strong>구구단 퀴즈 놀이터 (2단계 준비 중!)</strong>
+            <p>먼저 배워보기에서 구구단과 친해지면, 다음 단계에서 신나는 퀴즈 놀이가 열려요!</p>
+          </div>
+        </div>
+        <button id="quizPreviewBtn" class="teaser-btn" type="button">미리 보기</button>
+      </section>
+    </main>
+
+    <!-- =========================================================
+         화면 2: 배워보기 화면 (그림 묶어 세기 + 음성 읽어주기)
+         ========================================================= -->
+    <main id="learnScreen" class="screen" aria-label="구구단 배워보기 화면">
+      <!-- 상단 이동 바: 홈으로 돌아가기 & 자동 재생 버튼 -->
+      <div class="learn-topbar">
+        <button id="backToHomeBtn" class="nav-pill-btn home-btn" type="button">
+          🏠 단 다시 고르기
+        </button>
+
+        <div id="currentDanBadge" class="current-dan-badge">
+          🍎 2단 배워보기
+        </div>
+
+        <button id="autoPlayBtn" class="nav-pill-btn autoplay-btn" type="button">
+          ▶️ 처음부터 다 듣기
+        </button>
+      </div>
+
+      <!-- 메인 곱셈 카드: 식 + 읽기 발음 + 다시 듣기 버튼 -->
+      <section class="equation-card">
+        <div class="equation-display" aria-live="polite">
+          <span id="numDan" class="eq-number dan-color">2</span>
+          <span class="eq-symbol">×</span>
+          <span id="numStep" class="eq-number step-color">1</span>
+          <span class="eq-symbol">=</span>
+          <span id="numResult" class="eq-number result-color">2</span>
+        </div>
+
+        <!-- 한국어 구구단 발음을 크게 보여주고 음성으로 다시 들을 수 있는 영역 -->
+        <div class="reading-row">
+          <p id="readingText" class="reading-bubble">“이 일은 이!”</p>
+          <button id="speakAgainBtn" class="speak-btn" type="button">
+            🔊 소리 듣기
+          </button>
+        </div>
+      </section>
+
+      <!-- 시각적 묶어 세기 영역: 이모지가 접시(묶음)별로 나뉘어 보여집니다 -->
+      <section class="visual-card" aria-label="그림으로 묶어 세기">
+        <p id="visualExplain" class="visual-explain">
+          🍎 <strong>2개</strong>씩 <strong>1묶음</strong>이면 모두 <strong>2개</strong>예요!
+        </p>
+
+        <!-- 묶음 접시들이 들어가는 공간 -->
+        <div id="groupsContainer" class="groups-container">
+          <!-- script.js에서 접시(묶음)와 이모지가 생성됩니다 -->
+        </div>
+      </section>
+
+      <!-- 이전 / 다음 이동 버튼과 1~9 바로가기 숫자 버튼 -->
+      <section class="controls-area">
+        <div class="prev-next-row">
+          <button id="prevStepBtn" class="step-move-btn" type="button">
+            ⬅️ 이전
+          </button>
+          <span id="stepProgress" class="step-progress">1 / 9</span>
+          <button id="nextStepBtn" class="step-move-btn" type="button">
+            다음 ➡️
+          </button>
+        </div>
+
+        <!-- 1부터 9까지 원하는 곱셈을 바로 눌러볼 수 있는 미니 버튼 모음 -->
+        <div id="stepSelector" class="step-selector" aria-label="1부터 9까지 바로 선택">
+          <!-- script.js에서 ×1 ~ ×9 버튼이 생성됩니다 -->
+        </div>
+      </section>
+    </main>
+
+    <!-- 2단계 예고 안내 팝업(토스트 메시지) -->
+    <div id="toastMessage" class="toast-message" role="status" aria-live="polite"></div>
+  </div>
+
+  <!-- 동작(로직)을 담당하는 JavaScript 파일을 연결합니다 -->
+  <script src="script.js"></script>
+</body>
+</html>
